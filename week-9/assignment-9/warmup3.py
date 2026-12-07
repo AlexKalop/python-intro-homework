@@ -10,6 +10,5 @@ url = "https://api.restcountries.com/countries/v5/region/Europe?response_fields=
 response = requests.get(url, headers=headers)
 data =response.json()
 countries = data["data"]["objects"]
-print(len(countries))
 for item in countries[:10]:
     print(item["names"]["common"])
