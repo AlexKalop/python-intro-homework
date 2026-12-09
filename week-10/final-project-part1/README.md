@@ -11,7 +11,7 @@ Open Library Search (https://openlibrary.org/developers/api) - No key required b
 3. Install requirements for virtal enviroment (python3 -m pip install -r requirements.txt)
 
 # How to Run
-Use python3 final_project.py
+Use python3 main.py
 You will be asked to enter an author (I used "tolkien")
 You will be asked to enter a decade to filter (I used "1950")
 

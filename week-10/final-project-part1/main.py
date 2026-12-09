@@ -1,10 +1,10 @@
 import requests
 
-def fetch_books(author):
+def fetch_books(author, limit=20):
     try:
         response = requests.get(
             "https://openlibrary.org/search.json",
-            params={"author": author, "limit": 20},
+            params={"author": author, "limit": limit},
             timeout=10,
         )
         response.raise_for_status()
