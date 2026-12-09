@@ -22,18 +22,36 @@ def parse_books(docs):
             "year": doc.get("first_publish_year"),
         })
     return books
-# def filter_by_decade (books, start_year):
-#     decade = input("What decade to filter?")
-#     decade_filter = []
-#     for book in books:
-#         if decade.lower()==book["start_year"].lower():
-#             decade_filter.append(book)
-#     if not decade_filter:
-#         print("No matches found")
-#         return
-#     decade_filter=sorted(decade_filter, key=lambda book:book["start_year"]reverse=True)
-#     print (decade_filter)
 
-books = parse_books(fetch_books("tolkien"))
-for book in books:
-    print(book)
+def filter_by_decade (books, decade):
+    matches = []
+    for book in books:
+        if book["year"] is not None and (book["year"] // 10) * 10 == decade :
+            matches.append(book)
+    return sorted(matches, key=lambda book: book["year"])
+
+def display_books(books):
+    if not books:
+        print("No matches found")
+        return
+    for book in books:
+        print(f"{book['year']} - {book['title']} ({book['author']})")
+
+def main():
+    author = input("Author to search for: ")
+    if not author:
+        print("Please enter an author.")
+        return
+    
+    books = parse_books(fetch_books(author))
+
+    decade_input = input("Which decade? (example: 1980): ")
+    try:
+        decade = int(decade_input)
+        decade = (decade //10) * 10
+    except ValueError:
+        print("Please enter a year like 1980.")
+        return
+    display_books(filter_by_decade(books,decade))
+
+main()
