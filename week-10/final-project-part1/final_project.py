@@ -22,6 +22,17 @@ def parse_books(docs):
             "year": doc.get("first_publish_year"),
         })
     return books
+# def filter_by_decade (books, start_year):
+#     decade = input("What decade to filter?")
+#     decade_filter = []
+#     for book in books:
+#         if decade.lower()==book["start_year"].lower():
+#             decade_filter.append(book)
+#     if not decade_filter:
+#         print("No matches found")
+#         return
+#     decade_filter=sorted(decade_filter, key=lambda book:book["start_year"]reverse=True)
+#     print (decade_filter)
 
 books = parse_books(fetch_books("tolkien"))
 for book in books:
