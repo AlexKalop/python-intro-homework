@@ -48,7 +48,7 @@ def main():
     decade_input = input("Which decade? (example: 1980): ")
     try:
         decade = int(decade_input)
-        decade = (decade //10) * 10
+        decade = (decade // 10)*10
     except ValueError:
         print("Please enter a year like 1980.")
         return
