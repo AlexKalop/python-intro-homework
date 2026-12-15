@@ -2,7 +2,7 @@ import requests
 import datetime
 import csv
 
-def fetch_books(author, limit=20):
+def fetch_books(author, limit=50):
     try:
         response = requests.get(
             "https://openlibrary.org/search.json",
@@ -89,7 +89,7 @@ def export_to_csv(books, filename="books_clean.csv"):
         writer.writerows(books)
 
 def main():
-    author = input("Author to search for: ")
+    author = input("Author to search for: ").strip()
     if not author:
         print("Please enter an author.")
         return
@@ -106,10 +106,11 @@ def main():
     matches = filter_by_decade(cleaned,decade)
     display_books(matches)
     if matches:
-        choice = input("Export these results to CSV? (y/n): ").strip().lower()
+        choice = input("Export all cleaned results to CSV? (y/n): ").strip().lower()
         if choice == "y":
-            export_to_csv(matches)
+            export_to_csv(cleaned)
             print("Saved to books_clean.csv")
 
 if __name__ =="__main__":
     main()
+ 
