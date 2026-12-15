@@ -1,4 +1,5 @@
 import requests
+import datetime
 
 def fetch_books(author, limit=20):
     try:
@@ -44,6 +45,18 @@ def clean_text(value):
     if not value:
         return "Unknown"
     return value
+
+def clean_year(value):
+    if value is None:
+        return None
+    try:
+        year = int(value)
+    except (ValueError, TypeError):
+        return None
+    current_year = datetime.date.today().year
+    if year < 1000 or year > current_year:
+        return None
+    return year
 
 def main():
     author = input("Author to search for: ")
