@@ -95,7 +95,7 @@ def main():
         return
     
     books = parse_books(fetch_books(author))
-
+    cleaned = clean_books(books)
     decade_input = input("Which decade? (example: 1980): ")
     try:
         decade = int(decade_input)
@@ -103,15 +103,13 @@ def main():
     except ValueError:
         print("Please enter a year like 1980.")
         return
-    display_books(filter_by_decade(books,decade))
+    matches = filter_by_decade(cleaned,decade)
+    display_books(matches)
+    if matches:
+        choice = input("Export these results to CSV? (y/n): ").strip().lower()
+        if choice == "y":
+            export_to_csv(matches)
+            print("Saved to books_clean.csv")
 
-main()
-# test = [
-#     {"title": "The Hobbit", "author": "J.R.R. Tolkien", "author_count": 1, "year": 1937},
-#     {"title": " the hobbit ", "author": "j.r.r. tolkien", "author_count": 1, "year": "1937"},
-#     {"title": "", "author": "Someone", "author_count": 1, "year": 3000},
-# ]
-# cleaned = clean_books(test)
-# for book in cleaned:
-#     print(book)
-# export_to_csv(cleaned)
+if __name__ =="__main__":
+    main()
