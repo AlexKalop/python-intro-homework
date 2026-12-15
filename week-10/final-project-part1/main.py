@@ -37,6 +37,14 @@ def display_books(books):
     for book in books:
         print(f"{book['year']} - {book['title']} ({book['author']})")
 
+def clean_text(value):
+    if value is None:
+        return "Unknown"
+    value = value.strip()
+    if not value:
+        return "Unknown"
+    return value
+
 def main():
     author = input("Author to search for: ")
     if not author:
