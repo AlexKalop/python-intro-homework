@@ -54,7 +54,7 @@ The Hobbit & The Lord of the Rings [collection/set],J.R.R. Tolkien,1,1979
 - `datetime` is a standard library module (beyond csv). I use it to get the current year, so that years after it become `None`.
 - Records are cleaned before filtering, duplicates are removed (the first copy is kept), and years before 1000 or after the current year become `None`.
 
-## Video Demo (link coming soon)
+## Video Demo https://www.loom.com/share/f270c639e7ae4f45a96217fcdf211215 
 
 ## Data Cleaning Decisions
 **Fields included:** title, author, year, and author_count.
