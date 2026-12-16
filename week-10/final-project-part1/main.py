@@ -2,7 +2,7 @@ import requests
 import datetime
 import csv
 
-def fetch_books(author, limit=50):
+def fetch_books(author, limit=0):
     try:
         response = requests.get(
             "https://openlibrary.org/search.json",
