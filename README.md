@@ -1,56 +1,73 @@
-# python-intro-homework
+# Open Library book search
 
-This is your homework repository for the Python Intro course. Each week you'll add your assignment here alongside starter data files provided by the course.
+A CLI tool to search books by author and filters them by decade.
 
-## Repository Structure
+## API Used
+Open Library Search (https://openlibrary.org/developers/api) - No API key required.
 
+## Setup
+1. Create virtual environment 
+2. Activate virtual environment 
+3. Install requirements for virtual environment 
 ```
-python-intro-homework/
-  week-1/
-    data/               ← starter files provided for you
-  week-2/
-    data/
-  ...
-  week-7/
-    data/
-      expenses.csv
-      notes.txt
-      students.csv
-    assignment-7/       ← your work goes here
-      warmup1.py
-      warmup2.py
-      ...
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
 ```
 
-Each week's `data/` folder contains any files your assignments need — CSVs, text files, and other resources. **Do not edit files in `data/`.** Your work lives in your `assignment-[#]` folder. Blank folders have a `.gitkeep` — don't worry about deleting this, it's just a placeholder.
+## How to Run
+Use python3 main.py
+You will be asked to enter an author (I used "tolkien")
+You will be asked to enter a decade to filter (I used "1955") This will only show the books from the range of the decade rounding to 1950 to 1959 
+The export prompt will appear only when the chosen decade has a match. If so, you will be asked: Export all cleaned results to CSV? (y/n): (I typed "y").
+Each search fetches the first 50 results.
 
-## Your Workflow Each Week
+## Example of Run
+```
+Author to search for: tolkien
+Which decade? (example: 1980): 1955
+1950 - The Return of the King (J.R.R. Tolkien)
+1954 - The Fellowship of the Ring (J.R.R. Tolkien)
+1954 - The Lord of the Rings (J.R.R. Tolkien)
+1954 - The Two Towers (J.R.R. Tolkien)
+Export all cleaned results to CSV? (y/n): y
+Saved to books_clean.csv
+```
+- The screen only shows the 1950s but the CSV holds all cleaned books. Here is a small sample of "books_clean.csv":
+```
+title,author,author_count,year
+The Hobbit,J.R.R. Tolkien,1,1937
+The Fellowship of the Ring,J.R.R. Tolkien,1,1954
+The Lord of the Rings,J.R.R. Tolkien,1,1954
+The Two Towers,J.R.R. Tolkien,1,1954
+The Silmarillion,"J.R.R. Tolkien, Christopher Tolkien",2,1977
+The Return of the King,J.R.R. Tolkien,1,1950
+The Children of Húrin,J.R.R. Tolkien,1,2001
+Unfinished Tales of Númenor and Middle-earth,"J.R.R. Tolkien, Christopher Tolkien, ʻImanuʼel Loṭem",3,1980
+The Hobbit & The Lord of the Rings [collection/set],J.R.R. Tolkien,1,1979
+```
 
-1. Pull the latest from `main` so you have the week's data files:
-   ```bash
-   git checkout main
-   git pull origin main
-   ```
-2. Create a new branch for the week's assignment:
-   ```bash
-   git checkout -b assignment-[#]
-   ```
-3. Create your working folder inside the week's folder:
-   ```bash
-   mkdir week-[#]/assignment-[#]
-   cd week-[#]/assignment-[#]
-   ```
-4. Write your code there. Reference data files using a relative path — for example:
-   ```python
-   with open("../data/expenses.csv", "r") as file:
-       ...
-   ```
-   The `..` moves up one level from your `assignment-[#]` folder to the `week-[#]` folder, then into `data/`. Each week's assignment instructions will show you the exact paths to use.
+## Extension Track
+### Option B - Data Cleaning
+- I chose Option B because handling messy data is a core skill for a data analyst. We need to know how to handle missing data or even untrustworthy data. 
+- Option B adds a cleaning step for title, author, and year, plus a CSV export of the cleaned data.
+- `datetime` is a standard library module (beyond csv). I use it to get the current year, so that years after it become `None`.
+- Records are cleaned before filtering, duplicates are removed (the first copy is kept), and years before 1000 or after the current year become `None`.
 
-5. Commit and push your branch, then open a pull request from `assignment-[#]` into `main`. Submit the PR link (not the repo link) in the LMS.
+## Video Demo https://www.loom.com/share/f270c639e7ae4f45a96217fcdf211215 
 
-## What to Submit
+## Data Cleaning Decisions
+**Fields included:** title, author, year, and author_count.
 
-Your pull request should contain only your `.py` files and any output files your programs generate (like `food_report.txt`). It should not include changes to files in `data/`.
+I kept `title`, `author`, and `year` because title and author identify a book, and year is what the decade filter uses. These three come straight from the API. I created `author_count` because the authors are joined into one string, which makes them hard to count. The number is counted from the original author list before it is joined, and a book with no author gets `0`, while the Author column shows `Unknown`. I left out other API fields, such as edition or subject data, because they do not help me search for books by decade.
 
-The PR URL should look like `github.com/your-username/python-intro-homework/pull/[number]`, *not the link to your repo homepage*.
+**Missing or invalid values**
+- Title: the whitespace is stripped, if the title is missing or empty it is replaced with `Unknown` so the column stays and no record is lost.
+- Author: the whitespace is stripped, if the author is missing or empty it is replaced with `Unknown` so the column stays and no record is lost.
+- Year: A missing year `None` stays `None`. Otherwise the value is passed through `int()`, and a value that can't be converted becomes `None`. A year below 1000 or after the current year, which `datetime` provides, also becomes `None`. In the CSV a `None` year appears as an empty cell, and the book is kept so no record is lost.
+- Duplicates: A record is a duplicate if the title, author (ignoring capitals and leading/trailing spaces) and year all match. I used this because two entries of The Hobbit have different authors and years, and matching on title alone would have deleted one. 
+
+**Type Coercion**
+- year: The API returns the year as an integer, but `clean_year` still runs it through `int()` in case a year ever arrives as text like "1954". If that conversion fails, the year becomes `None`. 
+
+- author_count: The API sends the authors as a list. `author_count` is calculated, not converted: it is the length of the original author list. It tells you how many authors a book has, which the joined string can't. The count is done before the authors are joined into one string. The number a book gets with no author is `0`. The author column shows `Unknown` so someone filtering can tell no authors from one author named Unknown. 
